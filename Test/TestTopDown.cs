@@ -6,6 +6,7 @@ using ProteoformSuiteInternal;
 using Proteomics;
 using System.IO;
 using MassSpectrometry;
+using Omics.Modifications;
 
 namespace Test
 {

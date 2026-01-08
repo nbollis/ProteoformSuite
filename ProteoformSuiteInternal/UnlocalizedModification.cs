@@ -1,4 +1,5 @@
 ﻿using System;
+using Omics.Modifications;
 using Proteomics;
 
 namespace ProteoformSuiteInternal

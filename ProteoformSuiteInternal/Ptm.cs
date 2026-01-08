@@ -1,5 +1,6 @@
 ﻿using Proteomics;
 using System.Collections.Generic;
+using Omics.Modifications;
 
 namespace ProteoformSuiteInternal
 {

@@ -5,9 +5,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using Proteomics.ProteolyticDigestion;
 using Chemistry;
-using Proteomics.Fragmentation;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Omics.Fragmentation;
+using Omics.Modifications;
 
 namespace ProteoformSuiteInternal
 {
@@ -364,7 +365,7 @@ namespace ProteoformSuiteInternal
                             var ptm_list = modsIdentifier.AllModsOneIsNterminus;
 
                             //for each  entry in ptm_list make a new Ptm and add it to the new_ptm_list 
-                            foreach (KeyValuePair<int, Proteomics.Modification> entry in ptm_list)
+                            foreach (KeyValuePair<int, Modification> entry in ptm_list)
                             {
                                 string mod_type = entry.Value.ModificationType;
                                 if (glycan && entry.Value.ModificationType == "N-Glycosylation")
@@ -569,9 +570,9 @@ namespace ProteoformSuiteInternal
                 }
 
                 FragmentationTerminus terminus = FragmentationTerminus.None;
-                if (TerminusSpecificProductTypes.ProductTypeToFragmentationTerminus.ContainsKey(productType))
+                if (Omics.Fragmentation.Peptide.TerminusSpecificProductTypes.ProductTypeToFragmentationTerminus.ContainsKey(productType))
                 {
-                    terminus = TerminusSpecificProductTypes.ProductTypeToFragmentationTerminus[productType];
+                    terminus = Omics.Fragmentation.Peptide.TerminusSpecificProductTypes.ProductTypeToFragmentationTerminus[productType];
                 }
 
                 int aminoAcidPosition = fragmentNumber;
@@ -582,12 +583,12 @@ namespace ProteoformSuiteInternal
 
                 Product p = new Product(productType,
                     terminus,
-                    mz.ToMass(z) - DissociationTypeCollection.GetMassShiftFromProductType(productType),
+                    mz.ToMass(z) - Omics.Fragmentation.Peptide.DissociationTypeCollection.GetMassShiftFromProductType(productType),
                     fragmentNumber,
                     aminoAcidPosition,
                     neutralLoss);
 
-                matchedIons.Add(new MatchedFragmentIon(ref p, mz, 1.0, z));
+                matchedIons.Add(new MatchedFragmentIon(p, mz, 1.0, z));
             }
 
             return matchedIons;

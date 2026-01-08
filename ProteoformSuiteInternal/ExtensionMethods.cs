@@ -39,11 +39,6 @@ namespace ProteoformSuiteInternal
                 );
         }
 
-        public static IEnumerable<T> DistinctBy<T, TKey>(this IEnumerable<T> items, Func<T, TKey> property) //this method can be used to make a distinct list of objects by one of the object properties
-        {
-            return items.GroupBy(property).Select(x => x.First());
-        }
-
         public static void Shuffle<T>(this Random rng, T[] array)
         {
             int n = array.Length;

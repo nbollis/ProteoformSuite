@@ -1,6 +1,4 @@
 ﻿using Chemistry;
-using IO.MzML;
-using IO.ThermoRawFileReader;
 using MassSpectrometry;
 using MathNet.Numerics.Statistics;
 using SharpLearning.Containers.Matrices;
@@ -18,6 +16,9 @@ using System.Threading.Tasks;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml;
+using Readers;
+using Mzml = IO.MzML.Mzml;
+using ThermoRawFileReader = IO.ThermoRawFileReader.ThermoRawFileReader;
 
 
 namespace ProteoformSuiteInternal

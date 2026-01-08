@@ -7,9 +7,9 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
+using Omics.Fragmentation;
+using Omics.Modifications;
 using ProteoformSuiteInternal;
-using Proteomics;
-using Proteomics.Fragmentation;
 
 namespace ProteoWPFSuite
 {

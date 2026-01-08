@@ -47,9 +47,9 @@ namespace ProteoformSuiteInternal
             this.accession = accession;
             this.description = description.Split('|').Length >= 3 ? description.Split('|')[2] : description;
             this.name = string.Join(";", expanded_protein_list.Select(p => p.Name).Distinct());
-            this.fragment = string.Join(";", expanded_protein_list.Select(p => p.ProteolysisProducts.FirstOrDefault().Type).Distinct());
-            this.begin = (int)expanded_protein_list.FirstOrDefault().ProteolysisProducts.FirstOrDefault().OneBasedBeginPosition;
-            this.end = (int)expanded_protein_list.FirstOrDefault().ProteolysisProducts.FirstOrDefault().OneBasedEndPosition;
+            this.fragment = string.Join(";", expanded_protein_list.Select(p => p.TruncationProducts.FirstOrDefault().Type).Distinct());
+            this.begin = (int)expanded_protein_list.FirstOrDefault().TruncationProducts.FirstOrDefault().OneBasedBeginPosition;
+            this.end = (int)expanded_protein_list.FirstOrDefault().TruncationProducts.FirstOrDefault().OneBasedEndPosition;
             this.sequence = sequence;
             this.goTerms = expanded_protein_list.SelectMany(p => p.GoTerms).Distinct().ToList();
             goTerm_IDs = string.Join("; ", goTerms.Select(g => g.Id));

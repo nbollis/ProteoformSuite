@@ -5,7 +5,10 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Omics.BioPolymer;
+using Omics.Modifications;
 using UsefulProteomicsDatabases;
+using TopDownProteomics;
 
 namespace ProteoformSuiteInternal
 {
@@ -117,7 +120,6 @@ namespace ProteoformSuiteInternal
         {
             var psiModDeserialized = Loaders.LoadPsiMod(Path.Combine(current_directory, "Mods", "PSI-MOD.obo.xml"));
             Dictionary<string, int> formalChargesDictionary = Loaders.GetFormalChargesDictionary(psiModDeserialized);
-            Loaders.LoadElements();
             List<Modification> all_known_modifications = new List<Modification>();
             foreach (string filename in Directory.GetFiles(Path.Combine(current_directory, "Mods")))
             {
@@ -291,12 +293,12 @@ namespace ProteoformSuiteInternal
                     p.GeneNames.ToList(),
                     p.OneBasedPossibleLocalizedModifications.ToDictionary(kv => kv.Key, kv => kv.Value),
                     //p.OneBasedPossibleLocalizedModifications.Where(kv => kv.Key >= begin + startPosAfterCleavage && kv.Key <= end).ToDictionary(kv => kv.Key, kv => kv.Value),
-                    new List<ProteolysisProduct> { new ProteolysisProduct(begin + startPosAfterCleavage, end, Sweet.lollipop.methionine_cleavage && p.BaseSequence.StartsWith("M") ? "full-met-cleaved" : "full") },
+                    new List<TruncationProduct> { new TruncationProduct(begin + startPosAfterCleavage, end, Sweet.lollipop.methionine_cleavage && p.BaseSequence.StartsWith("M") ? "full-met-cleaved" : "full") },
                     p.Name, p.FullName, p.IsDecoy, p.IsContaminant, p.DatabaseReferences.ToList(), goTerms.ToList()));
 
                 //Add fragments
-                List<ProteolysisProduct> products = p.ProteolysisProducts.ToList();
-                foreach (ProteolysisProduct product in p.ProteolysisProducts)
+                List<TruncationProduct> products = p.TruncationProducts.ToList();
+                foreach (TruncationProduct product in p.TruncationProducts)
                 {
                     string feature_type = product.Type.Replace(' ', '-');
                     if (!(feature_type == "peptide" || feature_type == "propeptide" || feature_type == "chain" || feature_type == "signal-peptide")
@@ -317,7 +319,7 @@ namespace ProteoformSuiteInternal
                             new_accession + "_" + feature_begin.ToString() + "frag" + feature_end.ToString(),
                             p.GeneNames.ToList(),
                             segmented_ptms,
-                            new List<ProteolysisProduct> { new ProteolysisProduct(feature_begin, feature_end, feature_type) },
+                            new List<TruncationProduct> { new TruncationProduct(feature_begin, feature_end, feature_type) },
                             p.Name, p.FullName, p.IsDecoy, p.IsContaminant, p.DatabaseReferences, goTerms));
                 }
                 expanded_prots.AddRange(new_prots);
@@ -365,7 +367,7 @@ namespace ProteoformSuiteInternal
             bool check_contaminants = theoretical_proteins.Any(item => item.Key.ContaminantDB);
 
             //Figure out the possible ptm sets
-            Dictionary<int, List<Modification>> possibleLocalizedMods = modifications.Where(m => m.Key >= prot.ProteolysisProducts.First().OneBasedBeginPosition && m.Key <= prot.ProteolysisProducts.First().OneBasedEndPosition)
+            Dictionary<int, List<Modification>> possibleLocalizedMods = modifications.Where(m => m.Key >= prot.TruncationProducts.First().OneBasedBeginPosition && m.Key <= prot.TruncationProducts.First().OneBasedEndPosition)
             .ToDictionary(kv => kv.Key, kv => new List<Modification>(kv.Value));
             foreach (Modification m in variableModifications)
             {
@@ -440,10 +442,10 @@ namespace ProteoformSuiteInternal
                         {
                             if (topdown.topdown_level <= 2)
                             {
-                                int old_proteins_with_same_begin_end_diff_sequence = candidate_theoreticals.Count(t => t.ProteolysisProducts.First().OneBasedBeginPosition == topdown.topdown_begin && t.ProteolysisProducts.First().OneBasedEndPosition == topdown.topdown_end && t.BaseSequence != topdown.sequence);
-                                int new_proteins_with_same_being_end_diff_sequence = new_proteins.Count(t => t.AccessionList.Select(a => a.Split('_')[0]).Contains(topdown.accession.Split('_')[0]) && t.ProteolysisProducts.First().OneBasedBeginPosition == topdown.topdown_begin && t.ProteolysisProducts.First().OneBasedEndPosition == topdown.topdown_end && t.BaseSequence != topdown.sequence);
+                                int old_proteins_with_same_begin_end_diff_sequence = candidate_theoreticals.Count(t => t.TruncationProducts.First().OneBasedBeginPosition == topdown.topdown_begin && t.TruncationProducts.First().OneBasedEndPosition == topdown.topdown_end && t.BaseSequence != topdown.sequence);
+                                int new_proteins_with_same_being_end_diff_sequence = new_proteins.Count(t => t.AccessionList.Select(a => a.Split('_')[0]).Contains(topdown.accession.Split('_')[0]) && t.TruncationProducts.First().OneBasedBeginPosition == topdown.topdown_begin && t.TruncationProducts.First().OneBasedEndPosition == topdown.topdown_end && t.BaseSequence != topdown.sequence);
                                 int count = old_proteins_with_same_begin_end_diff_sequence + new_proteins_with_same_being_end_diff_sequence;
-                                ProteinWithGoTerms p = new ProteinWithGoTerms(topdown.sequence, topdown.accession.Split('_')[0] + "_" + topdown.topdown_begin + "frag" + topdown.topdown_end + (count > 0 ? "_" + count : ""), candidate_theoreticals.First().GeneNames.ToList(), candidate_theoreticals.First().OneBasedPossibleLocalizedModifications, new List<ProteolysisProduct>() { new ProteolysisProduct(topdown.topdown_begin, topdown.topdown_end, "full") }, candidate_theoreticals.First().Name, candidate_theoreticals.First().FullName, false, false, candidate_theoreticals.First().DatabaseReferences, candidate_theoreticals.First().GoTerms);
+                                ProteinWithGoTerms p = new ProteinWithGoTerms(topdown.sequence, topdown.accession.Split('_')[0] + "_" + topdown.topdown_begin + "frag" + topdown.topdown_end + (count > 0 ? "_" + count : ""), candidate_theoreticals.First().GeneNames.ToList(), candidate_theoreticals.First().OneBasedPossibleLocalizedModifications, new List<TruncationProduct>() { new TruncationProduct(topdown.topdown_begin, topdown.topdown_end, "full") }, candidate_theoreticals.First().Name, candidate_theoreticals.First().FullName, false, false, candidate_theoreticals.First().DatabaseReferences, candidate_theoreticals.First().GoTerms);
                                 p.topdown_protein = true;
                                 new_proteins.Add(p);
                             }
